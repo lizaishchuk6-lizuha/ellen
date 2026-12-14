@@ -23,8 +23,9 @@ h1 span{color:var(--orange)}
 .progress-text{display:flex;justify-content:space-between;font-size:12px;color:#aaa;margin-bottom:10px}
 .progress{height:6px;background:#292929;border-radius:20px;overflow:hidden}
 .progress-fill{height:100%;width:0%;background:var(--orange);transition:width .3s}
-.question{background:var(--panel);border:1px solid #292929;padding:22px;border-radius:16px;margin-bottom:13px;transition:border .2s}
-.question:focus-within{border-color:#8c4a22}
+.question{display:none;background:var(--panel);border:1px solid #292929;padding:22px;border-radius:16px;margin-bottom:13px;transition:border .2s}
+.question.active{display:block;animation:appear .25s ease}.question:focus-within{border-color:#8c4a22}
+#quizArea{display:none}.intro-card{text-align:center;background:var(--panel);border:1px solid #292929;border-radius:18px;padding:30px 22px;margin:0 auto 24px;max-width:600px}.intro-card p{color:#aaa;font-size:13px;line-height:1.8}.nav-buttons{display:flex;gap:12px;margin-top:18px}.nav-buttons button{flex:1;padding:17px;border-radius:11px;font-weight:900;letter-spacing:1px}.back-btn{background:#222;color:#fff;border:1px solid #444}.next-btn{background:var(--orange);color:#111}.back-btn:disabled{opacity:.35;cursor:default}
 .question-top{display:flex;gap:15px;align-items:flex-start}
 .number{color:var(--orange);font-size:13px;font-weight:900;padding-top:3px}
 .question-title{font-size:15px;line-height:1.65;font-weight:600}
@@ -66,15 +67,19 @@ footer{text-align:center;color:#555;font-size:10px;margin-top:45px;letter-spacin
 <div class="line"></div>
 <div class="subtitle">Олена Усенко<br>30 запитань. 6 характерів. Один твій результат.</div>
 </header>
+<section class="intro-card" id="intro"><div class="tag">30 ЗАПИТАНЬ · 6 РЕЗУЛЬТАТІВ</div><p>Відповідай на кожне твердження за шкалою від 1 до 5 та дізнайся, який ти вірш Олени Усенко.</p><button class="main-btn" id="startBtn">ПОЧАТИ →</button></section>
+<div id="quizArea">
 <div class="info"><div>Оцінюй, наскільки кожне твердження <strong>про тебе</strong>.</div><div style="color:var(--orange);font-weight:900;white-space:nowrap">1 — 5</div></div>
 <div class="progress-area"><div class="progress-text"><span>ПРОГРЕС ТЕСТУ</span><span id="progressText">0 / 30</span></div><div class="progress"><div class="progress-fill" id="progressFill"></div></div></div>
 <div id="questions"></div>
 <div class="error" id="error">Відповідай на всі 30 запитань, щоб побачити результат.</div>
-<button class="main-btn" id="finish">ДІЗНАТИСЯ РЕЗУЛЬТАТ →</button>
+<div class="nav-buttons"><button class="back-btn" id="prevBtn" disabled>← НАЗАД</button><button class="next-btn" id="nextBtn">ДАЛІ →</button></div>
+<button class="main-btn" id="finish" style="display:none">ДІЗНАТИСЯ РЕЗУЛЬТАТ →</button>
 <section id="result">
 <div class="result-card"><div class="result-label">ТВІЙ РЕЗУЛЬТАТ</div><h2 id="resultTitle"></h2><p id="resultDescription"></p><div class="result-score" id="resultScore"></div></div>
 <div class="all-results"><h3>ТВОЇ РЕЗУЛЬТАТИ</h3><div id="allScores"></div><button class="restart" id="restart">ПРОЙТИ ЩЕ РАЗ ↻</button></div>
 </section>
+</div>
 <footer>BLACK & ORANGE EDITION · OLENA USENKO</footer>
 </div>
 <script>
@@ -119,21 +124,27 @@ const categories=[
 {name:"Поки не стали чужими",description:"Ти вмієш дивитися на ситуації тверезо й визнавати, коли щось уже не працює. Не хочеш нескінченних конфліктів і не готова триматися за щось будь-якою ціною. Ти цінуєш гідність, чесність і здатність вчасно поставити крапку."}
 ];
 const answers=Array(30).fill(0);
+let currentQuestion=0;
 const questionsBox=document.getElementById("questions");
 questions.forEach((question,index)=>{
  const card=document.createElement("div");card.className="question";
  card.innerHTML=`<div class="question-top"><div class="number">${String(index+1).padStart(2,"0")}</div><div class="question-title">${question}</div></div><div class="scale">${[1,2,3,4,5].map(n=>`<label><input type="radio" name="q${index}" value="${n}"><span>${n}</span></label>`).join("")}</div><div class="scale-hint"><span>Зовсім не про мене</span><span>Максимально про мене</span></div>`;
  questionsBox.appendChild(card);
 });
+const questionCards=[...document.querySelectorAll(".question")];
+function showQuestion(){questionCards.forEach((card,i)=>card.classList.toggle("active",i===currentQuestion));document.getElementById("prevBtn").disabled=currentQuestion===0;document.getElementById("nextBtn").textContent=currentQuestion===29?"ЗАВЕРШИТИ →":"ДАЛІ →";document.getElementById("error").style.display="none";}
+document.getElementById("startBtn").addEventListener("click",()=>{document.getElementById("intro").style.display="none";document.getElementById("quizArea").style.display="block";showQuestion();window.scrollTo({top:0,behavior:"smooth"});});
+document.getElementById("prevBtn").addEventListener("click",()=>{if(currentQuestion>0){currentQuestion--;showQuestion();}});
+document.getElementById("nextBtn").addEventListener("click",()=>{if(!answers[currentQuestion]){document.getElementById("error").style.display="block";return;}if(currentQuestion<29){currentQuestion++;showQuestion();window.scrollTo({top:0,behavior:"smooth"});}else{document.getElementById("finish").click();}});
 document.querySelectorAll('input[type="radio"]').forEach(input=>{
  input.addEventListener("change",()=>{
   const index=Number(input.name.slice(1));answers[index]=Number(input.value);updateProgress();
-  document.getElementById("error").style.display="none";document.getElementById("result").style.display="none";
+  document.getElementById("error").style.display="none";document.getElementById("result").style.display="none";document.getElementById("nextBtn").textContent=currentQuestion===29?"ЗАВЕРШИТИ →":"ДАЛІ →";
  });
 });
 function updateProgress(){const count=answers.filter(v=>v!==0).length;document.getElementById("progressText").textContent=`${count} / 30`;document.getElementById("progressFill").style.width=`${count/30*100}%`;}
 document.getElementById("finish").addEventListener("click",()=>{
- if(answers.some(v=>v===0)){document.getElementById("error").style.display="block";const firstMissing=answers.findIndex(v=>v===0);document.querySelectorAll(".question")[firstMissing].scrollIntoView({behavior:"smooth",block:"center"});return;}
+ if(answers.some(v=>v===0)){currentQuestion=answers.findIndex(v=>v===0);showQuestion();document.getElementById("error").style.display="block";return;}
  const scores=categories.map((category,i)=>({...category,score:answers.slice(i*5,i*5+5).reduce((sum,value)=>sum+value,0)})).sort((a,b)=>b.score-a.score);
  const winners=scores.filter(item=>item.score===scores[0].score);
  document.getElementById("resultTitle").textContent=winners.map(item=>item.name).join(" / ");
@@ -143,8 +154,8 @@ document.getElementById("finish").addEventListener("click",()=>{
  document.getElementById("result").style.display="block";document.getElementById("result").scrollIntoView({behavior:"smooth",block:"start"});
 });
 document.getElementById("restart").addEventListener("click",()=>{
- answers.fill(0);document.querySelectorAll('input[type="radio"]').forEach(input=>input.checked=false);updateProgress();
- document.getElementById("result").style.display="none";document.getElementById("error").style.display="none";window.scrollTo({top:0,behavior:"smooth"});
+ answers.fill(0);document.querySelectorAll('input[type="radio"]').forEach(input=>input.checked=false);updateProgress();currentQuestion=0;showQuestion();
+ document.getElementById("result").style.display="none";document.getElementById("quizArea").style.display="none";document.getElementById("intro").style.display="block";document.getElementById("error").style.display="none";window.scrollTo({top:0,behavior:"smooth"});
 });
 </script>
 </body>
