@@ -135,7 +135,41 @@ const questionCards=[...document.querySelectorAll(".question")];
 function showQuestion(){questionCards.forEach((card,i)=>card.classList.toggle("active",i===currentQuestion));document.getElementById("prevBtn").disabled=currentQuestion===0;document.getElementById("nextBtn").textContent=currentQuestion===29?"ЗАВЕРШИТИ →":"ДАЛІ →";document.getElementById("error").style.display="none";}
 document.getElementById("startBtn").addEventListener("click",()=>{document.getElementById("intro").style.display="none";document.getElementById("quizArea").style.display="block";showQuestion();window.scrollTo({top:0,behavior:"smooth"});});
 document.getElementById("prevBtn").addEventListener("click",()=>{if(currentQuestion>0){currentQuestion--;showQuestion();}});
-document.getElementById("nextBtn").addEventListener("click",()=>{if(!answers[currentQuestion]){document.getElementById("error").style.display="block";return;}if(currentQuestion<29){currentQuestion++;showQuestion();window.scrollTo({top:0,behavior:"smooth"});}else{document.getElementById("finish").click();}});
+function finishQuiz(){
+ if(answers.some(v=>v===0)){
+  currentQuestion=answers.findIndex(v=>v===0);
+  showQuestion();
+  document.getElementById("error").style.display="block";
+  return;
+ }
+ const scores=categories.map((category,i)=>({...category,index:i,score:answers.slice(i*5,i*5+5).reduce((sum,value)=>sum+value,0)})).sort((a,b)=>b.score-a.score);
+ const winner=scores[0];
+ document.getElementById("resultDescription").textContent=poems[winner.index];
+ document.getElementById("resultScore").textContent="";
+ document.getElementById("allScores").innerHTML="";
+ document.querySelector(".info").style.display="none";
+ document.querySelector(".progress-area").style.display="none";
+ document.getElementById("questions").style.display="none";
+ document.querySelector(".nav-buttons").style.display="none";
+ document.getElementById("finish").style.display="none";
+ document.getElementById("error").style.display="none";
+ document.getElementById("result").style.display="block";
+ document.getElementById("result").scrollIntoView({behavior:"smooth",block:"start"});
+}
+document.getElementById("nextBtn").addEventListener("click",()=>{
+ if(!answers[currentQuestion]){
+  document.getElementById("error").style.display="block";
+  return;
+ }
+ if(currentQuestion<29){
+  currentQuestion++;
+  showQuestion();
+  window.scrollTo({top:0,behavior:"smooth"});
+ }else{
+  finishQuiz();
+ }
+});
+document.getElementById("finish").addEventListener("click",finishQuiz);
 document.querySelectorAll('input[type="radio"]').forEach(input=>{
  input.addEventListener("change",()=>{
   const index=Number(input.name.slice(1));answers[index]=Number(input.value);updateProgress();
