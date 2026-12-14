@@ -76,8 +76,7 @@ footer{text-align:center;color:#555;font-size:10px;margin-top:45px;letter-spacin
 <div class="nav-buttons"><button class="back-btn" id="prevBtn" disabled>← НАЗАД</button><button class="next-btn" id="nextBtn">ДАЛІ →</button></div>
 <button class="main-btn" id="finish" style="display:none">ДІЗНАТИСЯ РЕЗУЛЬТАТ →</button>
 <section id="result">
-<div class="result-card"><div class="result-label">ТВІЙ РЕЗУЛЬТАТ</div><h2 id="resultTitle"></h2><p id="resultDescription"></p><div class="result-score" id="resultScore"></div></div>
-<div class="all-results"><h3>ТВОЇ РЕЗУЛЬТАТИ</h3><div id="allScores"></div><button class="restart" id="restart">ПРОЙТИ ЩЕ РАЗ ↻</button></div>
+<div class="result-card"><div class="result-label">ТВІЙ ВІРШ</div><p id="resultDescription"></p><button class="restart" id="restart">ПРОЙТИ ЩЕ РАЗ ↻</button></div>
 </section>
 </div>
 <footer>BLACK & ORANGE EDITION · OLENA USENKO</footer>
@@ -148,15 +147,14 @@ document.getElementById("finish").addEventListener("click",()=>{
  if(answers.some(v=>v===0)){currentQuestion=answers.findIndex(v=>v===0);showQuestion();document.getElementById("error").style.display="block";return;}
  const scores=categories.map((category,i)=>({...category,index:i,score:answers.slice(i*5,i*5+5).reduce((sum,value)=>sum+value,0)})).sort((a,b)=>b.score-a.score);
  const winner=scores[0];
- document.getElementById("resultTitle").textContent=winner.name;
  document.getElementById("resultDescription").textContent=poems[winner.index];
  document.getElementById("resultScore").textContent="";
  document.getElementById("allScores").innerHTML="";
- document.getElementById("result").style.display="block";document.getElementById("result").scrollIntoView({behavior:"smooth",block:"start"});
+ document.querySelector(".info").style.display="none";document.querySelector(".progress-area").style.display="none";document.getElementById("questions").style.display="none";document.querySelector(".nav-buttons").style.display="none";document.getElementById("finish").style.display="none";document.getElementById("error").style.display="none";document.getElementById("result").style.display="block";document.getElementById("result").scrollIntoView({behavior:"smooth",block:"start"});
 });
 document.getElementById("restart").addEventListener("click",()=>{
  answers.fill(0);document.querySelectorAll('input[type="radio"]').forEach(input=>input.checked=false);updateProgress();currentQuestion=0;showQuestion();
- document.getElementById("result").style.display="none";document.getElementById("quizArea").style.display="none";document.getElementById("intro").style.display="block";document.getElementById("error").style.display="none";window.scrollTo({top:0,behavior:"smooth"});
+ document.getElementById("result").style.display="none";document.getElementById("quizArea").style.display="none";document.getElementById("intro").style.display="block";document.querySelector(".info").style.display="";document.querySelector(".progress-area").style.display="";document.getElementById("questions").style.display="";document.querySelector(".nav-buttons").style.display="";document.getElementById("finish").style.display="none";document.getElementById("error").style.display="none";window.scrollTo({top:0,behavior:"smooth"});
 });
 </script>
 </body>
