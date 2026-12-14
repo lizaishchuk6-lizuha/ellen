@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Який ти вірш Олени Усенко?</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap');
+:root{--orange:#ff812b;--black:#090909;--panel:#151515}
+*{box-sizing:border-box}
+body{margin:0;background:var(--black);color:#fff;font-family:Montserrat,sans-serif;min-height:100vh}
+body:before{content:"";position:fixed;width:500px;height:500px;border-radius:50%;background:#ff812b;filter:blur(180px);opacity:.10;top:-250px;right:-180px;pointer-events:none}
+.container{width:min(850px,92%);margin:auto;padding:45px 0 70px;position:relative}
+header{text-align:center;margin-bottom:35px}
+.tag{display:inline-block;border:1px solid #713b1d;color:var(--orange);padding:8px 15px;border-radius:30px;font-size:10px;letter-spacing:3px;font-weight:800;margin-bottom:20px}
+h1{font-size:clamp(34px,7vw,64px);line-height:1.05;margin:0;font-weight:900;letter-spacing:-3px;text-transform:uppercase}
+h1 span{color:var(--orange)}
+.subtitle{color:#aaa;font-size:13px;margin-top:17px;line-height:1.7}
+.line{width:65px;height:4px;background:var(--orange);margin:25px auto;border-radius:5px}
+.info{background:linear-gradient(135deg,#1d1d1d,#111);border:1px solid #292929;border-radius:17px;padding:20px;display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:22px}
+.info strong{color:var(--orange)}
+.progress-area{margin-bottom:28px}
+.progress-text{display:flex;justify-content:space-between;font-size:12px;color:#aaa;margin-bottom:10px}
+.progress{height:6px;background:#292929;border-radius:20px;overflow:hidden}
+.progress-fill{height:100%;width:0%;background:var(--orange);transition:width .3s}
+.question{background:var(--panel);border:1px solid #292929;padding:22px;border-radius:16px;margin-bottom:13px;transition:border .2s}
+.question:focus-within{border-color:#8c4a22}
+.question-top{display:flex;gap:15px;align-items:flex-start}
+.number{color:var(--orange);font-size:13px;font-weight:900;padding-top:3px}
+.question-title{font-size:15px;line-height:1.65;font-weight:600}
+.scale{display:grid;grid-template-columns:repeat(5,1fr);gap:9px;margin-top:20px}
+.scale label{cursor:pointer}.scale input{display:none}
+.scale span{display:flex;justify-content:center;align-items:center;height:43px;background:#272727;border:1px solid #393939;border-radius:9px;font-weight:800;font-size:14px;transition:.2s}
+.scale input:checked+span{background:var(--orange);color:#151515;border-color:var(--orange);transform:translateY(-2px)}
+.scale label:hover span{border-color:var(--orange)}
+.scale-hint{display:flex;justify-content:space-between;font-size:10px;color:#777;margin-top:9px}
+button{font-family:inherit;cursor:pointer;border:none}
+.main-btn{width:100%;padding:19px;margin-top:20px;background:var(--orange);color:#111;font-size:13px;font-weight:900;letter-spacing:1.5px;border-radius:12px;transition:.2s}
+.main-btn:hover{background:#ff9b50;transform:translateY(-2px)}
+.error{display:none;color:#ff9b50;text-align:center;font-size:12px;margin-top:13px}
+#result{display:none;margin-top:35px;animation:appear .5s ease}
+@keyframes appear{from{opacity:0;transform:translateY(15px)}to{opacity:1;transform:translateY(0)}}
+.result-card{background:linear-gradient(145deg,#21170f,#141414);border:1px solid #74401e;border-radius:20px;padding:30px;text-align:center}
+.result-label{color:var(--orange);font-size:10px;letter-spacing:3px;font-weight:900}
+.result-card h2{font-size:clamp(27px,5vw,42px);margin:18px 0;line-height:1.15;font-weight:900}
+.result-card p{color:#c3c3c3;font-size:13px;line-height:1.9;max-width:570px;margin:auto}
+.result-score{color:var(--orange);font-size:22px;font-weight:900;margin-top:20px}
+.all-results{margin-top:22px;background:var(--panel);border:1px solid #292929;border-radius:17px;padding:23px}
+.all-results h3{font-size:13px;color:var(--orange);letter-spacing:2px;margin:0 0 22px}
+.score-row{margin-bottom:19px}
+.score-name{display:flex;justify-content:space-between;gap:10px;font-size:11px;margin-bottom:8px}
+.score-name span:last-child{color:var(--orange);font-weight:800}
+.bar{height:6px;background:#303030;border-radius:10px;overflow:hidden}
+.bar-fill{height:100%;background:var(--orange);border-radius:10px}
+.restart{background:transparent;border:1px solid #75401f;color:var(--orange);width:100%;padding:16px;border-radius:11px;margin-top:22px;font-weight:800;font-size:12px}
+.restart:hover{background:#25180f}
+footer{text-align:center;color:#555;font-size:10px;margin-top:45px;letter-spacing:2px}
+@media(max-width:550px){.container{padding-top:30px}.question{padding:17px}.question-title{font-size:13px}.scale{gap:6px}.scale span{height:40px}.result-card{padding:24px 17px}.info{font-size:11px}}
+</style>
+</head>
+<body>
+<div class="container">
+<header>
+<div class="tag">PERSONALITY TEST · 2026</div>
+<h1>ЯКИЙ ТИ <span>ВІРШ?</span></h1>
+<div class="line"></div>
+<div class="subtitle">Олена Усенко<br>30 запитань. 6 характерів. Один твій результат.</div>
+</header>
+<div class="info"><div>Оцінюй, наскільки кожне твердження <strong>про тебе</strong>.</div><div style="color:var(--orange);font-weight:900;white-space:nowrap">1 — 5</div></div>
+<div class="progress-area"><div class="progress-text"><span>ПРОГРЕС ТЕСТУ</span><span id="progressText">0 / 30</span></div><div class="progress"><div class="progress-fill" id="progressFill"></div></div></div>
+<div id="questions"></div>
+<div class="error" id="error">Відповідай на всі 30 запитань, щоб побачити результат.</div>
+<button class="main-btn" id="finish">ДІЗНАТИСЯ РЕЗУЛЬТАТ →</button>
+<section id="result">
+<div class="result-card"><div class="result-label">ТВІЙ РЕЗУЛЬТАТ</div><h2 id="resultTitle"></h2><p id="resultDescription"></p><div class="result-score" id="resultScore"></div></div>
+<div class="all-results"><h3>ТВОЇ РЕЗУЛЬТАТИ</h3><div id="allScores"></div><button class="restart" id="restart">ПРОЙТИ ЩЕ РАЗ ↻</button></div>
+</section>
+<footer>BLACK & ORANGE EDITION · OLENA USENKO</footer>
+</div>
+<script>
+const questions=[
+"Я часто повертаюся думками до минулих подій, навіть якщо давно час їх відпустити.",
+"Мені складно забути людину, яка колись була для мене важливою.",
+"Я можу вдавати байдужість, хоча всередині переживаю набагато більше.",
+"Старі повідомлення, пісні чи місця можуть миттєво повернути мене в минуле.",
+"Іноді я сумую навіть за тим, що завдавало мені болю.",
+"Мені подобається бути в центрі уваги й справляти враження.",
+"Я люблю трохи провокувати людей своїми словами або поведінкою.",
+"Мені важливо, яке враження я залишаю після себе.",
+"Я можу здаватися дуже впевненою людиною, навіть коли сумніваюся в собі.",
+"Мені подобається, коли мене важко розгадати.",
+"Якщо мене образили, я не збираюся робити вигляд, що нічого не сталося.",
+"Я не люблю залишати конфлікти без останнього слова.",
+"Мені подобається робити щось ефектно й запам'ятовуватися.",
+"Я можу довго прокручувати в голові розмову й придумувати кращі відповіді.",
+"Я не хочу, щоб люди легко забували про мене.",
+"Мені подобається залишати після себе інтригу.",
+"Я не поспішаю відкриватися людям повністю.",
+"Мені подобається відчуття, що не все про мене відомо іншим.",
+"Я можу привертати увагу, навіть не докладаючи особливих зусиль.",
+"Мені важливо самій вирішувати, кого підпускати близько.",
+"Я не дуже вірила в романтику, але можу несподівано сильно захопитися людиною.",
+"Іноді одна людина змушує мене переглянути те, у що я раніше вірила.",
+"Мені подобається, коли почуття виникають абсолютно несподівано.",
+"Я можу бути скептичною, але в душі все одно трохи мрійлива.",
+"Коли я закохуюся, мені складно пояснити, чому саме ця людина.",
+"Я здатна піти з ситуації, якщо розумію, що вона більше не має майбутнього.",
+"Я не хочу нескінченно боротися за стосунки, у яких немає взаєморозуміння.",
+"Іноді краще поставити крапку, навіть якщо почуття ще залишилися.",
+"Я можу визнати, що двоє людей просто не підходять одне одному.",
+"Для мене важливо вчасно зупинитися, а не доводити все до остаточного розчарування."
+];
+const categories=[
+{name:"Грудень — лютий",description:"Ти людина спогадів і глибоких почуттів. Часто повертаєшся до минулого, навіть коли розумієш, що пора рухатися далі. Ти можеш здаватися байдужою, але насправді пам'ятаєш набагато більше, ніж показуєш. У тобі поєднуються ніжність, ностальгія та внутрішня боротьба."},
+{name:"Харизма і провокація",description:"Ти вмієш привертати увагу й залишати після себе враження. Любиш інтригу, цікаві розмови та маленькі провокації. Ти можеш бути впевненою, яскравою та водночас не завжди розуміти власні почуття. Тобі подобається бути помітною, але не хочеться залежати від чужої думки."},
+{name:"Недописані фрази",description:"Ти горда, емоційна й дуже виразна особистість. Не любиш, коли тебе недооцінюють, і не хочеш залишатися непоміченою. Твої почуття можуть бути сильними, а реакції — драматичними. Ти прагнеш, щоб люди пам'ятали тебе та твої слова."},
+{name:"Спокуса",description:"Ти загадкова, незалежна й не поспішаєш відкриватися іншим. Любиш залишати простір для фантазії та сама визначаєш, кого підпускати близько. Тобі подобається інтрига, але ще більше — свобода бути собою."},
+{name:"Несподіване диво",description:"Ти можеш бути скептичною, не надто романтичною і навіть трохи недовірливою. Але іноді життя приносить щось абсолютно несподіване. Ти здатна змінювати свої погляди, щиро захоплюватися та відкриватися новим почуттям."},
+{name:"Поки не стали чужими",description:"Ти вмієш дивитися на ситуації тверезо й визнавати, коли щось уже не працює. Не хочеш нескінченних конфліктів і не готова триматися за щось будь-якою ціною. Ти цінуєш гідність, чесність і здатність вчасно поставити крапку."}
+];
+const answers=Array(30).fill(0);
+const questionsBox=document.getElementById("questions");
+questions.forEach((question,index)=>{
+ const card=document.createElement("div");card.className="question";
+ card.innerHTML=`<div class="question-top"><div class="number">${String(index+1).padStart(2,"0")}</div><div class="question-title">${question}</div></div><div class="scale">${[1,2,3,4,5].map(n=>`<label><input type="radio" name="q${index}" value="${n}"><span>${n}</span></label>`).join("")}</div><div class="scale-hint"><span>Зовсім не про мене</span><span>Максимально про мене</span></div>`;
+ questionsBox.appendChild(card);
+});
+document.querySelectorAll('input[type="radio"]').forEach(input=>{
+ input.addEventListener("change",()=>{
+  const index=Number(input.name.slice(1));answers[index]=Number(input.value);updateProgress();
+  document.getElementById("error").style.display="none";document.getElementById("result").style.display="none";
+ });
+});
+function updateProgress(){const count=answers.filter(v=>v!==0).length;document.getElementById("progressText").textContent=`${count} / 30`;document.getElementById("progressFill").style.width=`${count/30*100}%`;}
+document.getElementById("finish").addEventListener("click",()=>{
+ if(answers.some(v=>v===0)){document.getElementById("error").style.display="block";const firstMissing=answers.findIndex(v=>v===0);document.querySelectorAll(".question")[firstMissing].scrollIntoView({behavior:"smooth",block:"center"});return;}
+ const scores=categories.map((category,i)=>({...category,score:answers.slice(i*5,i*5+5).reduce((sum,value)=>sum+value,0)})).sort((a,b)=>b.score-a.score);
+ const winners=scores.filter(item=>item.score===scores[0].score);
+ document.getElementById("resultTitle").textContent=winners.map(item=>item.name).join(" / ");
+ document.getElementById("resultDescription").textContent=winners.length>1?"У тебе поєдналися одразу кілька характерів! "+winners.map(item=>item.description).join(" "):winners[0].description;
+ document.getElementById("resultScore").textContent=scores[0].score+" / 25";
+ document.getElementById("allScores").innerHTML=scores.map(item=>`<div class="score-row"><div class="score-name"><span>${item.name}</span><span>${item.score}/25</span></div><div class="bar"><div class="bar-fill" style="width:${item.score/25*100}%"></div></div></div>`).join("");
+ document.getElementById("result").style.display="block";document.getElementById("result").scrollIntoView({behavior:"smooth",block:"start"});
+});
+document.getElementById("restart").addEventListener("click",()=>{
+ answers.fill(0);document.querySelectorAll('input[type="radio"]').forEach(input=>input.checked=false);updateProgress();
+ document.getElementById("result").style.display="none";document.getElementById("error").style.display="none";window.scrollTo({top:0,behavior:"smooth"});
+});
+</script>
+</body>
+</html>
