@@ -74,7 +74,7 @@ footer{text-align:center;color:#555;font-size:10px;margin-top:45px;letter-spacin
 <div id="questions"></div>
 <div class="error" id="error">Відповідай на всі 30 запитань, щоб побачити результат.</div>
 <div class="nav-buttons"><button class="back-btn" id="prevBtn" disabled>← НАЗАД</button><button class="next-btn" id="nextBtn">ДАЛІ →</button></div>
-<button class="main-btn" id="finish" style="display:none">ДІЗНАТИСЯ РЕЗУЛЬТАТ →</button>
+
 <section id="result">
 <div class="result-card"><div class="result-label">ТВІЙ ВІРШ</div><p id="resultDescription"></p><button class="restart" id="restart">ПРОЙТИ ЩЕ РАЗ ↻</button></div>
 </section>
@@ -132,36 +132,64 @@ questions.forEach((question,index)=>{
  questionsBox.appendChild(card);
 });
 const questionCards=[...document.querySelectorAll(".question")];
-function showQuestion(){questionCards.forEach((card,i)=>card.classList.toggle("active",i===currentQuestion));document.getElementById("prevBtn").disabled=currentQuestion===0;document.getElementById("nextBtn").textContent=currentQuestion===29?"ЗАВЕРШИТИ →":"ДАЛІ →";document.getElementById("error").style.display="none";}
-document.getElementById("startBtn").addEventListener("click",()=>{document.getElementById("intro").style.display="none";document.getElementById("quizArea").style.display="block";showQuestion();window.scrollTo({top:0,behavior:"smooth"});});
-document.getElementById("prevBtn").addEventListener("click",()=>{if(currentQuestion>0){currentQuestion--;showQuestion();}});
+function showQuestion(){
+ questionCards.forEach((card,i)=>card.classList.toggle("active",i===currentQuestion));
+ document.getElementById("prevBtn").disabled=currentQuestion===0;
+ document.getElementById("nextBtn").textContent=currentQuestion===29?"ОТРИМАТИ РЕЗУЛЬТАТ →":"ДАЛІ →";
+ document.getElementById("error").style.display="none";
+}
+document.getElementById("startBtn").addEventListener("click",()=>{
+ document.getElementById("intro").style.display="none";
+ document.getElementById("quizArea").style.display="block";
+ showQuestion();
+ window.scrollTo({top:0,behavior:"smooth"});
+});
+document.getElementById("prevBtn").addEventListener("click",()=>{
+ if(currentQuestion>0){currentQuestion--;showQuestion();}
+});
+document.querySelectorAll('input[type="radio"]').forEach(input=>{
+ input.addEventListener("change",()=>{
+  const index=Number(input.name.slice(1));
+  answers[index]=Number(input.value);
+  updateProgress();
+  document.getElementById("error").style.display="none";
+ });
+});
+function updateProgress(){
+ const count=answers.filter(v=>v!==0).length;
+ document.getElementById("progressText").textContent=count+" / 30";
+ document.getElementById("progressFill").style.width=(count/30*100)+"%";
+}
 function finishQuiz(){
- if(answers.some(v=>v===0)){
-  currentQuestion=answers.findIndex(v=>v===0);
+ const missing=answers.findIndex(v=>v===0);
+ if(missing!==-1){
+  currentQuestion=missing;
   showQuestion();
+  document.getElementById("error").textContent="Спочатку дай відповідь на це запитання.";
   document.getElementById("error").style.display="block";
+  questionCards[missing].scrollIntoView({behavior:"smooth",block:"center"});
   return;
  }
- const scores=categories.map((category,i)=>({...category,index:i,score:answers.slice(i*5,i*5+5).reduce((sum,value)=>sum+value,0)})).sort((a,b)=>b.score-a.score);
- const winner=scores[0];
- document.getElementById("resultDescription").textContent=poems[winner.index];
- document.getElementById("resultScore").textContent="";
- document.getElementById("allScores").innerHTML="";
+ const scores=categories.map((category,i)=>({
+  index:i,
+  score:answers.slice(i*5,i*5+5).reduce((sum,value)=>sum+value,0)
+ })).sort((a,b)=>b.score-a.score||a.index-b.index);
+ document.getElementById("resultDescription").textContent=poems[scores[0].index];
  document.querySelector(".info").style.display="none";
  document.querySelector(".progress-area").style.display="none";
  document.getElementById("questions").style.display="none";
  document.querySelector(".nav-buttons").style.display="none";
- document.getElementById("finish").style.display="none";
  document.getElementById("error").style.display="none";
  document.getElementById("result").style.display="block";
  document.getElementById("result").scrollIntoView({behavior:"smooth",block:"start"});
 }
 document.getElementById("nextBtn").addEventListener("click",()=>{
  if(!answers[currentQuestion]){
+  document.getElementById("error").textContent="Обери оцінку від 1 до 5, щоб продовжити.";
   document.getElementById("error").style.display="block";
   return;
  }
- if(currentQuestion<29){
+ if(currentQuestion<questions.length-1){
   currentQuestion++;
   showQuestion();
   window.scrollTo({top:0,behavior:"smooth"});
@@ -169,26 +197,9 @@ document.getElementById("nextBtn").addEventListener("click",()=>{
   finishQuiz();
  }
 });
-document.getElementById("finish").addEventListener("click",finishQuiz);
-document.querySelectorAll('input[type="radio"]').forEach(input=>{
- input.addEventListener("change",()=>{
-  const index=Number(input.name.slice(1));answers[index]=Number(input.value);updateProgress();
-  document.getElementById("error").style.display="none";document.getElementById("result").style.display="none";document.getElementById("nextBtn").textContent=currentQuestion===29?"ЗАВЕРШИТИ →":"ДАЛІ →";
- });
-});
-function updateProgress(){const count=answers.filter(v=>v!==0).length;document.getElementById("progressText").textContent=`${count} / 30`;document.getElementById("progressFill").style.width=`${count/30*100}%`;}
-document.getElementById("finish").addEventListener("click",()=>{
- if(answers.some(v=>v===0)){currentQuestion=answers.findIndex(v=>v===0);showQuestion();document.getElementById("error").style.display="block";return;}
- const scores=categories.map((category,i)=>({...category,index:i,score:answers.slice(i*5,i*5+5).reduce((sum,value)=>sum+value,0)})).sort((a,b)=>b.score-a.score);
- const winner=scores[0];
- document.getElementById("resultDescription").textContent=poems[winner.index];
- document.getElementById("resultScore").textContent="";
- document.getElementById("allScores").innerHTML="";
- document.querySelector(".info").style.display="none";document.querySelector(".progress-area").style.display="none";document.getElementById("questions").style.display="none";document.querySelector(".nav-buttons").style.display="none";document.getElementById("finish").style.display="none";document.getElementById("error").style.display="none";document.getElementById("result").style.display="block";document.getElementById("result").scrollIntoView({behavior:"smooth",block:"start"});
-});
 document.getElementById("restart").addEventListener("click",()=>{
  answers.fill(0);document.querySelectorAll('input[type="radio"]').forEach(input=>input.checked=false);updateProgress();currentQuestion=0;showQuestion();
- document.getElementById("result").style.display="none";document.getElementById("quizArea").style.display="none";document.getElementById("intro").style.display="block";document.querySelector(".info").style.display="";document.querySelector(".progress-area").style.display="";document.getElementById("questions").style.display="";document.querySelector(".nav-buttons").style.display="";document.getElementById("finish").style.display="none";document.getElementById("error").style.display="none";window.scrollTo({top:0,behavior:"smooth"});
+ document.getElementById("result").style.display="none";document.getElementById("quizArea").style.display="none";document.getElementById("intro").style.display="block";document.querySelector(".info").style.display="";document.querySelector(".progress-area").style.display="";document.getElementById("questions").style.display="";document.querySelector(".nav-buttons").style.display="";document.getElementById("error").style.display="none";window.scrollTo({top:0,behavior:"smooth"});
 });
 </script>
 </body>
