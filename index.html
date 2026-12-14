@@ -44,9 +44,9 @@ button{font-family:inherit;cursor:pointer;border:none}
 .result-card{background:linear-gradient(145deg,#21170f,#141414);border:1px solid #74401e;border-radius:20px;padding:30px;text-align:center}
 .result-label{color:var(--orange);font-size:10px;letter-spacing:3px;font-weight:900}
 .result-card h2{font-size:clamp(27px,5vw,42px);margin:18px 0;line-height:1.15;font-weight:900}
-.result-card p{color:#c3c3c3;font-size:13px;line-height:1.9;max-width:570px;margin:auto}
-.result-score{color:var(--orange);font-size:22px;font-weight:900;margin-top:20px}
-.all-results{margin-top:22px;background:var(--panel);border:1px solid #292929;border-radius:17px;padding:23px}
+.result-card p{color:#e0e0e0;font-size:14px;line-height:2;max-width:570px;margin:20px auto 0;white-space:pre-line;text-align:left}
+.result-score{display:none}
+.all-results{display:none;margin-top:22px;background:var(--panel);border:1px solid #292929;border-radius:17px;padding:23px}
 .all-results h3{font-size:13px;color:var(--orange);letter-spacing:2px;margin:0 0 22px}
 .score-row{margin-bottom:19px}
 .score-name{display:flex;justify-content:space-between;gap:10px;font-size:11px;margin-bottom:8px}
@@ -123,6 +123,7 @@ const categories=[
 {name:"Несподіване диво",description:"Ти можеш бути скептичною, не надто романтичною і навіть трохи недовірливою. Але іноді життя приносить щось абсолютно несподіване. Ти здатна змінювати свої погляди, щиро захоплюватися та відкриватися новим почуттям."},
 {name:"Поки не стали чужими",description:"Ти вмієш дивитися на ситуації тверезо й визнавати, коли щось уже не працює. Не хочеш нескінченних конфліктів і не готова триматися за щось будь-якою ціною. Ти цінуєш гідність, чесність і здатність вчасно поставити крапку."}
 ];
+const poems=["Так багато речей,\nякі хотіла б забути\nЗабагато тебе\nДай мені передихнути…тут\nНа місці впаду,\nти лишишся стояти\nКрасиве тіло моє\nвмовлятимеш встати\nЯ б пішла, та веде все\nдо твого імені\nКожен крок новий\nповертає до темряви.\nЯ повірила в любов,\nщо стала отрутою\nЯк забути період\nіз грудня до лютого ?","Змушена…\nдовірити тобі життя -\nзворушливо.\nЗнаю я, що бачиш ти:\nя змучена.\nІ я в твоїх очах тепер\nзасуджена…\nТи збуджений?\nРозбещена…\nТвоїм поглядом до краю\nобпечена.\nЯ би могла літати вище,\nта приречена.\nХоч і краса моя така…\nдовершена.\nЧи я розбещена?","Запалаю вогнем у твоїй квартирі.\nПідпалю тобі штори, хоч вони і не винні.\nТи доводив мені, що\nкохання не вимірюють,\nТа чомусь лише дотикам\n- вже не вірю я.\nЯ залúшу тобі недописані фрази,\nНедопитий коньяк і чорне намисто.\nТи позбудешся мене,\nале не відразу.\nЯ зʼявлятимуся в снах\nДовго й навмисно.","Ти бажаєш мого тіла,\nале я його не дам.\nЯ прийду лише у мріях,\nЯ зруйную тобі план.\nЯ - мереживо тонке,\nЯ - твоя спокуса.\nТи бажав мене всю ніч,\nАле я не торкнуся.\nДо тебе,\nДо неба…","Ти ненавидів рудих,\nТа чомусь мене до тебе\nПритягнуло із земних,\nЙ раптом здійняло до неба.\nТи не вірив у дива,\nЯ не вірила в кохання.\nТа чому лише з тобою\nЗабуваю про вагання?","Я не зможу бути з тобою,\nБо все це закінчиться боєм.\nЗа цей рік ми стали так схожі:\nОбидва безжальні, обидва безбожні\nТож краще піти, поки можем.\nПоки не стали чужими.\nТягнути я більше не хочу -\nВсе одно нам не стати ними"];
 const answers=Array(30).fill(0);
 let currentQuestion=0;
 const questionsBox=document.getElementById("questions");
@@ -145,12 +146,12 @@ document.querySelectorAll('input[type="radio"]').forEach(input=>{
 function updateProgress(){const count=answers.filter(v=>v!==0).length;document.getElementById("progressText").textContent=`${count} / 30`;document.getElementById("progressFill").style.width=`${count/30*100}%`;}
 document.getElementById("finish").addEventListener("click",()=>{
  if(answers.some(v=>v===0)){currentQuestion=answers.findIndex(v=>v===0);showQuestion();document.getElementById("error").style.display="block";return;}
- const scores=categories.map((category,i)=>({...category,score:answers.slice(i*5,i*5+5).reduce((sum,value)=>sum+value,0)})).sort((a,b)=>b.score-a.score);
- const winners=scores.filter(item=>item.score===scores[0].score);
- document.getElementById("resultTitle").textContent=winners.map(item=>item.name).join(" / ");
- document.getElementById("resultDescription").textContent=winners.length>1?"У тебе поєдналися одразу кілька характерів! "+winners.map(item=>item.description).join(" "):winners[0].description;
- document.getElementById("resultScore").textContent=scores[0].score+" / 25";
- document.getElementById("allScores").innerHTML=scores.map(item=>`<div class="score-row"><div class="score-name"><span>${item.name}</span><span>${item.score}/25</span></div><div class="bar"><div class="bar-fill" style="width:${item.score/25*100}%"></div></div></div>`).join("");
+ const scores=categories.map((category,i)=>({...category,index:i,score:answers.slice(i*5,i*5+5).reduce((sum,value)=>sum+value,0)})).sort((a,b)=>b.score-a.score);
+ const winner=scores[0];
+ document.getElementById("resultTitle").textContent=winner.name;
+ document.getElementById("resultDescription").textContent=poems[winner.index];
+ document.getElementById("resultScore").textContent="";
+ document.getElementById("allScores").innerHTML="";
  document.getElementById("result").style.display="block";document.getElementById("result").scrollIntoView({behavior:"smooth",block:"start"});
 });
 document.getElementById("restart").addEventListener("click",()=>{
